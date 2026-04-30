@@ -12,6 +12,16 @@ class Blog extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function likes()
+    {
+        return $this->hasMany(Like::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class)->latest();
+    }
     public function scopeCategory(Builder $query, string $category)
     {
         return $query->where('category', $category)->latest();

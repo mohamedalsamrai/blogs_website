@@ -61,11 +61,19 @@ class BlogsController extends Controller
      */
     public function show(Blog $blog)
     {
+        $blogs    = Blog::where('category', $blog->category)->where('id', '!=', $blog->id)->latest()->get();
+        $user     = User::find($blog->user_id);
+        $comments = $blog->comments()->whereNull('parent_id')->with(['user', 'replies.user'])->latest()->get();
 
-        $blogs = Blog::where('category', $blog->category)->latest()->get();
-        $user = User::find($blog->user_id);
-    
-        return view('blogs.show', compact('blog', 'blogs', 'user'));
+        $likesCount    = $blog->likes()->where('type', 'like')->count();
+        $dislikesCount = $blog->likes()->where('type', 'dislike')->count();
+        $userReaction  = auth()->check()
+            ? $blog->likes()->where('user_id', auth()->id())->value('type')
+            : null;
+        $userLiked    = $userReaction === 'like';
+        $userDisliked = $userReaction === 'dislike';
+
+        return view('blogs.show', compact('blog', 'blogs', 'user', 'comments', 'likesCount', 'dislikesCount', 'userLiked', 'userDisliked'));
     }
     
 

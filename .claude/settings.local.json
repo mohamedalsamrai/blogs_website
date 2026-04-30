@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tasklist /fi \"PID eq 25448\")",
+      "PowerShell(Get-Process -Id 25448 -ErrorAction SilentlyContinue)"
+    ]
+  }
+}

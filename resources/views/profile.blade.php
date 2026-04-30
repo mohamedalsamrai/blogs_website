@@ -92,18 +92,50 @@
             @endif
         </div>
 
-        <div
-            class="items-center flex justify-center xl:mt-4 text-primry xl:text-[20px] poppins-bold xm:text-[16px] xm:mt-3">
-            <h1>
-                {{ $user->name }}
-            </h1>
+        <h1 class="items-center flex justify-center xl:mt-4 text-primry xl:text-[20px] poppins-bold xm:text-[16px] xm:mt-3">
+            {{ $user->name }}
+        </h1>
+
+        {{-- Stats --}}
+        <div class="flex items-center justify-center gap-6 mt-4">
+            <div class="text-center">
+                <p class="poppins-bold text-primry text-[18px]">{{ $blogs->count() }}</p>
+                <p class="poppins-regular text-gray-500 text-xs">Posts</p>
+            </div>
+            <div class="w-px h-8 bg-gray-200"></div>
+            <button onclick="showTab('followers')" class="text-center hover:opacity-70 transition-opacity">
+                <p class="poppins-bold text-primry text-[18px]">{{ $followers->count() }}</p>
+                <p class="poppins-regular text-gray-500 text-xs">Followers</p>
+            </button>
+            <div class="w-px h-8 bg-gray-200"></div>
+            <button onclick="showTab('following')" class="text-center hover:opacity-70 transition-opacity">
+                <p class="poppins-bold text-primry text-[18px]">{{ $following->count() }}</p>
+                <p class="poppins-regular text-gray-500 text-xs">Following</p>
+            </button>
         </div>
-        <div
-            class="items-center flex justify-start xl:mt-4 text-primry xl:text-[30px] poppins-semibold xm:text-[20px] xm:mt-3 xl:px-8 md:px-8 xm:px-3.5">
-            <h3>Your Posts</h3>
+    </div>
+
+    {{-- Tabs --}}
+    <div class="mt-8 border-b border-gray-200 xl:px-8 md:px-8 xm:px-3.5">
+        <div class="flex justify-center gap-8">
+            <button onclick="showTab('posts')" id="tab-posts"
+                class="pb-3 poppins-semibold text-sm border-b-2 border-primry text-primry transition-colors">
+                Your Posts
+            </button>
+            <button onclick="showTab('followers')" id="tab-followers"
+                class="pb-3 poppins-semibold text-sm border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition-colors">
+                Followers
+            </button>
+            <button onclick="showTab('following')" id="tab-following"
+                class="pb-3 poppins-semibold text-sm border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition-colors">
+                Following
+            </button>
         </div>
-        <div>
-            <div class="flex flex-wrap justify-center mt-10">
+    </div>
+
+    {{-- Posts tab --}}
+    <div id="section-posts">
+        <div class="flex flex-wrap justify-center mt-10">
                 @foreach ($blogs as $blog)
                     <div class="xl:w-[30%] md:w-[45%] xm:w-full xl:mx-5 md:mx-5 xm:mx-0 mb-10 xm:px-3 xl:px-0">
                         <a href="{{ route('blogs.show', $blog->id) }}"
@@ -154,6 +186,53 @@
             </div>
         </div>
     </div>
-</body>
 
+    {{-- Followers tab --}}
+    <div id="section-followers" class="hidden mt-8 xl:px-8 md:px-8 xm:px-3.5">
+        @forelse ($followers as $follower)
+            <a href="{{ route('users.show', $follower->id) }}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-gray-50 transition-colors">
+                <x-avatar :image="$follower->image" class="w-11 h-11" />
+                <div>
+                    <p class="poppins-semibold text-primry text-sm">{{ $follower->name }}</p>
+                    <p class="poppins-regular text-gray-400 text-xs">{{ $follower->blogs()->count() }} posts</p>
+                </div>
+            </a>
+        @empty
+            <p class="poppins-regular text-gray-400 text-sm text-center mt-8">No followers yet.</p>
+        @endforelse
+    </div>
+
+    {{-- Following tab --}}
+    <div id="section-following" class="hidden mt-8 xl:px-8 md:px-8 xm:px-3.5">
+        @forelse ($following as $followed)
+            <a href="{{ route('users.show', $followed->id) }}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-gray-50 transition-colors">
+                <x-avatar :image="$followed->image" class="w-11 h-11" />
+                <div>
+                    <p class="poppins-semibold text-primry text-sm">{{ $followed->name }}</p>
+                    <p class="poppins-regular text-gray-400 text-xs">{{ $followed->blogs()->count() }} posts</p>
+                </div>
+            </a>
+        @empty
+            <p class="poppins-regular text-gray-400 text-sm text-center mt-8">Not following anyone yet.</p>
+        @endforelse
+    </div>
+
+    <script>
+        var tabs = ['posts', 'followers', 'following'];
+        function showTab(name) {
+            tabs.forEach(function (t) {
+                document.getElementById('section-' + t).classList.add('hidden');
+                var btn = document.getElementById('tab-' + t);
+                btn.classList.remove('border-primry', 'text-primry');
+                btn.classList.add('border-transparent', 'text-gray-400');
+            });
+            document.getElementById('section-' + name).classList.remove('hidden');
+            var active = document.getElementById('tab-' + name);
+            active.classList.remove('border-transparent', 'text-gray-400');
+            active.classList.add('border-primry', 'text-primry');
+        }
+    </script>
+</body>
 </html>
