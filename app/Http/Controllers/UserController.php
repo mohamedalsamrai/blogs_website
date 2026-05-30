@@ -10,7 +10,23 @@ class UserController extends Controller
 {
     public function index()
     {
-        return view('profile',['user'=>Auth::user(),'blogs'=>Auth::user()->blogs]);
+        $user      = Auth::user();
+        $blogs     = $user->blogs()->latest()->get();
+        $followers = $user->followers()->get();
+        $following = $user->following()->get();
+
+        return view('profile', compact('user', 'blogs', 'followers', 'following'));
+    }
+
+    public function show(User $user)
+    {
+        $blogs       = $user->blogs()->latest()->get();
+        $followers   = $user->followers()->get();
+        $following   = $user->following()->get();
+        $isFollowing = Auth::check() && Auth::user()->isFollowing($user);
+        $isOwn       = Auth::check() && Auth::id() === $user->id;
+
+        return view('users.show', compact('user', 'blogs', 'followers', 'following', 'isFollowing', 'isOwn'));
     }
     public function updateImage(Request $request)
 {
